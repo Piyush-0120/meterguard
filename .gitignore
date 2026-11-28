@@ -1,6 +1,12 @@
 # IntelliJ IDEA
 .idea/
 *.iml
+*.iws
+*.ipr
+
+# Other IDEs
+.vscode/
+.DS_Store
 
 # Java and Maven
 target/
@@ -10,13 +16,23 @@ target/
 .env
 .env.*
 !.env.example
+*.pem
+*.key
 
 # Terraform
 .terraform/
 *.tfstate
 *.tfstate.*
 *.tfvars
-!.terraform.lock.hcl
+*.tfvars.json
+*.tfplan
+.terraformrc
+terraform.rc
+crash.log
+crash.*.log
 
 # Logs
 *.log
+
+# Test and performance reports
+coverage/
