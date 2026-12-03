@@ -1,5 +1,6 @@
 package com.meterguard.tenant.entity;
 
+import com.meterguard.tenant.exception.InvalidTenantStateException;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -34,6 +35,7 @@ public class Tenant {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
+    // Prevent concurrent updates from silently overwriting tenant changes.
     @Version
     @Column(nullable = false)
     private Long version;
@@ -54,5 +56,32 @@ public class Tenant {
     @PreUpdate
     private void onUpdate(){
         this.updatedAt = Instant.now();
+    }
+
+    public void rename(String name){
+        ensureNotArchived();
+        this.name = name;
+    }
+
+    public void suspend(){
+        ensureNotArchived();
+        this.status = TenantStatus.SUSPENDED;
+    }
+
+    public void reactivate(){
+        ensureNotArchived();
+        this.status = TenantStatus.ACTIVE;
+    }
+
+    public void archive(){
+        this.status = TenantStatus.ARCHIVED;
+    }
+
+    // Archived tenants are retained for historical records
+    // but cannot be modified or reactivated.
+    private void ensureNotArchived(){
+        if(this.status == TenantStatus.ARCHIVED){
+            throw new InvalidTenantStateException("Archived tenant cannot be modified");
+        }
     }
 }
