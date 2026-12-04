@@ -1,6 +1,7 @@
 package com.meterguard.tenant.controller;
 
 import com.meterguard.common.dto.PageResponse;
+import com.meterguard.common.exception.InvalidRequestException;
 import com.meterguard.tenant.dto.CreateTenantRequest;
 import com.meterguard.tenant.dto.TenantResponse;
 import com.meterguard.tenant.dto.UpdateTenantRequest;
@@ -54,7 +55,7 @@ public class TenantController {
 
         //Bound the page sie to prevent excessively large DB queries.
         if(page<0 || size <1 || size>100){
-            throw new IllegalArgumentException("Page must not be non-negative and size must be between 1 and 100");
+            throw new InvalidRequestException("Page must not be non-negative and size must be between 1 and 100");
         }
 
         // Use ID as a tie-breaker when creation timestamps are identical.
